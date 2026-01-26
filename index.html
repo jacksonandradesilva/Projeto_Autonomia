@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Autonomia de Bateria</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #0a0e27;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #1a1f3a;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 0 40px rgba(0, 255, 255, 0.05);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #00ffff;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #00ff88;
+            margin-bottom: 30px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0d1128;
+            border: 1px solid #00ffff;
+            border-radius: 3px;
+            font-size: 16px;
+            font-family: 'Consolas', monospace;
+            color: #00ff88;
+            transition: all 0.3s;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 
+                0 0 10px rgba(0, 255, 136, 0.5),
+                inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        input::placeholder {
+            color: #00ffff50;
+        }
+
+        .unit {
+            color: #00ff88;
+            font-size: 10px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00ffff 0%, #00ff88 100%);
+            color: #0a0e27;
+            border: 2px solid #00ffff;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            font-family: 'Consolas', monospace;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+            background: linear-gradient(135deg, #00ff88 0%, #00ffff 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: transparent;
+            border: 2px solid #ff4444;
+            color: #ff4444;
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.2);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 68, 68, 0.1);
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.4);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #0d1128;
+            border: 1px solid #00ffff;
+            border-radius: 3px;
+            display: none;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.2),
+                inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.03);
+            border-left: 3px solid #00ffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: #00ffff;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #00ff88;
+            font-size: 20px;
+            font-weight: bold;
+            font-family: 'Consolas', monospace;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+
+        .result-value.highlight {
+            color: #00ffff;
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 14px;
+            font-size: 10px;
+            cursor: help;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .info-icon:hover {
+            background: rgba(0, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ BATTERY AUTONOMY CALCULATOR</h1>
+        <p class="subtitle">[ SISTEMA DE ANÁLISE DE AUTONOMIA ENERGÉTICA V1.0 ]</p>
+
+        <div class="input-group">
+            <label for="capacidade">Capacidade da Bateria <span class="info-icon" title="Capacidade total da bateria em Ah">?</span></label>
+            <input type="number" id="capacidade" placeholder="Ex: 100" min="0" step="1">
+            <div class="unit">Ah (Ampere-hora)</div>
+        </div>
+
+        <div class="input-group">
+            <label for="voltagem">Voltagem da Bateria <span class="info-icon" title="Tensão da bateria em Volts">?</span></label>
+            <input type="number" id="voltagem" placeholder="Ex: 12" min="0" step="0.1">
+            <div class="unit">V (Volts)</div>
+        </div>
+
+        <div class="input-group">
+            <label for="potenciaConsumo">Potência de Consumo <span class="info-icon" title="Potência consumida pela carga em Watts">?</span></label>
+            <input type="number" id="potenciaConsumo" placeholder="Ex: 60" min="0" step="1">
+            <div class="unit">W (Watts)</div>
+        </div>
+
+        <div class="input-group">
+            <label for="cargaAtual">Carga Atual da Bateria</label>
+            <input type="number" id="cargaAtual" placeholder="100" value="100" min="0" max="100" step="1">
+            <div class="unit">% (percentual)</div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="calcularAutonomia()">Calcular</button>
+            <button class="btn-clear" onclick="limparCampos()">Limpar</button>
+        </div>
+
+        <div class="result" id="resultado">
+            <div class="result-item">
+                <div class="result-label">Autonomia Estimada</div>
+                <div class="result-value highlight" id="autonomiaHoras"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Tempo em Minutos</div>
+                <div class="result-value" id="autonomiaMinutos"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Capacidade Disponível</div>
+                <div class="result-value" id="capacidadeDisponivel"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Energia Total</div>
+                <div class="result-value" id="energiaTotal"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Carga Total</div>
+                <div class="result-value" id="cargaTotal"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcularAutonomia() {
+            // Obter valores dos inputs
+            const capacidade = parseFloat(document.getElementById('capacidade').value); // Ah
+            const voltagem = parseFloat(document.getElementById('voltagem').value); // V
+            const potenciaConsumo = parseFloat(document.getElementById('potenciaConsumo').value); // W
+            const cargaAtual = parseFloat(document.getElementById('cargaAtual').value); // %
+
+            // Validar inputs
+            if (isNaN(capacidade) || capacidade <= 0) {
+                alert('Por favor, insira uma capacidade válida!');
+                return;
+            }
+
+            if (isNaN(voltagem) || voltagem <= 0) {
+                alert('Por favor, insira uma voltagem válida!');
+                return;
+            }
+
+            if (isNaN(potenciaConsumo) || potenciaConsumo <= 0) {
+                alert('Por favor, insira uma potência de consumo válida!');
+                return;
+            }
+
+            if (isNaN(cargaAtual) || cargaAtual < 0 || cargaAtual > 100) {
+                alert('Por favor, insira uma carga atual válida (0-100)!');
+                return;
+            }
+
+            // Calcular capacidade disponível em Ah
+            const capacidadeDisponivel = (capacidade * cargaAtual) / 100;
+
+            // Calcular energia total da bateria em Wh (Watt-hora)
+            const energiaTotal = capacidade * voltagem;
+
+            // Calcular energia disponível em Wh
+            const energiaDisponivel = (energiaTotal * cargaAtual) / 100;
+
+            // Calcular corrente de consumo em A (Amperes)
+            const correnteConsumo = potenciaConsumo / voltagem;
+
+            // Calcular autonomia em horas
+            const autonomiaHoras = capacidadeDisponivel / correnteConsumo;
+
+            // Calcular autonomia em minutos
+            const autonomiaMinutos = autonomiaHoras * 60;
+
+            // Calcular carga total em Ah
+            const cargaTotal = capacidade;
+
+            // Exibir resultados
+            document.getElementById('autonomiaHoras').textContent = 
+                `${autonomiaHoras.toFixed(2)} horas`;
+            
+            document.getElementById('autonomiaMinutos').textContent = 
+                `${autonomiaMinutos.toFixed(0)} minutos`;
+            
+            document.getElementById('capacidadeDisponivel').textContent = 
+                `${capacidadeDisponivel.toFixed(2)} Ah`;
+            
+            document.getElementById('energiaTotal').textContent = 
+                `${energiaTotal.toFixed(2)} Wh`;
+            
+            document.getElementById('cargaTotal').textContent = 
+                `${cargaTotal.toFixed(2)} Ah`;
+
+            // Mostrar div de resultado
+            document.getElementById('resultado').classList.add('show');
+
+            // Rolar até o resultado
+            document.getElementById('resultado').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+        }
+
+        function limparCampos() {
+            // Limpar todos os inputs
+            document.getElementById('capacidade').value = '';
+            document.getElementById('voltagem').value = '';
+            document.getElementById('potenciaConsumo').value = '';
+            document.getElementById('cargaAtual').value = '100';
+            
+            // Ocultar resultados
+            document.getElementById('resultado').classList.remove('show');
+            
+            // Focar no primeiro campo
+            document.getElementById('capacidade').focus();
+        }
+
+        // Permitir cálculo ao pressionar Enter
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcularAutonomia();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
